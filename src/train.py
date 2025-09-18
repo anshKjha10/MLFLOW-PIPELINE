@@ -6,16 +6,22 @@ from sklearn.metrics import accuracy_score, confusion_matrix, classification_rep
 from mlflow.models import infer_signature
 import os
 import shutil  # ✅ to remove old artifact folders
+from pathlib import Path
 
 from sklearn.model_selection import train_test_split, GridSearchCV
 import mlflow
 from urllib.parse import urlparse
 
 
-# Set MLflow tracking to DagsHub
-os.environ['MLFLOW_TRACKING_URI'] = "https://dagshub.com/anshkjha10/ML-Pipeline.mlflow"
-os.environ['MLFLOW_TRACKING_USERNAME'] = "anshkjha10"
-os.environ['MLFLOW_TRACKING_PASSWORD'] = "5e81456a05f38239b0a205dae47655108fddff03"
+# Set MLflow tracking to DagsHub (URI is not secret). Credentials must come from environment.
+os.environ['MLFLOW_TRACKING_URI'] = os.getenv('MLFLOW_TRACKING_URI', "https://dagshub.com/anshkjha10/ML-Pipeline.mlflow")
+_mlflow_user = os.getenv('MLFLOW_TRACKING_USERNAME')
+_mlflow_pass = os.getenv('MLFLOW_TRACKING_PASSWORD')
+if _mlflow_user and _mlflow_pass:
+    os.environ['MLFLOW_TRACKING_USERNAME'] = _mlflow_user
+    os.environ['MLFLOW_TRACKING_PASSWORD'] = _mlflow_pass
+else:
+    print("Warning: MLFLOW_TRACKING_USERNAME/PASSWORD not set; remote logging may fail.")
 
 
 def hyperparameter_tuning(X_train, y_train, param_grid):
@@ -25,8 +31,10 @@ def hyperparameter_tuning(X_train, y_train, param_grid):
     return grid_search
 
 
-# Load the params from params.yaml
-params = yaml.safe_load(open("D:/MLOps/MLPIPELINE/ML-Pipeline/params.yaml"))["train"]
+# Load the params from params.yaml (robust to CWD)
+_ROOT = Path(__file__).resolve().parents[1]
+with open(_ROOT / "params.yaml", "r", encoding="utf-8") as f:
+    params = yaml.safe_load(f)["train"]
 
 
 def train(data_path, model_path, random_state, n_estimators, max_depth):

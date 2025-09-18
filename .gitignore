@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+*.egg
+
+# Environments
+.env
+.env.*
+env/
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# MLflow & DVC artifacts
+mlruns/
+**/mlruns/
+model_artifact/
+models/*.pkl
+
+# Data (keep DVC-tracked data via .dvc files)
+data/**
+!data/**/*.dvc
+!**/*.dvc
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
