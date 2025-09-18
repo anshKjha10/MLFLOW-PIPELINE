@@ -1,0 +1,32 @@
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+      - src/preprocess.py
+      - data/raw/data.csv
+    outs:
+      - data/data.csv
+    params:
+      - preprocess.input
+      - preprocess.output
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/data.csv
+    outs:
+      - models/random_forest.pkl
+    params:
+      - train.data
+      - train.model
+      - train.random_state
+      - train.n_estimators
+      - train.max_depth
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - data/data.csv
+      - models/random_forest.pkl

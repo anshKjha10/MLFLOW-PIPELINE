@@ -1,0 +1,10 @@
+preprocess:
+  input: data/raw/data.csv
+  output: data/data.csv
+
+train:
+  data: data/data.csv
+  model: models/random_forest.pkl   # <-- must match dvc.yaml
+  random_state: 42
+  n_estimators: 100
+  max_depth: 5
